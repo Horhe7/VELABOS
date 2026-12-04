@@ -73,6 +73,7 @@ h1, h2, h3 { font-weight: 400; margin: 0; line-height: 1; }
 .portada-texto { position: relative; z-index: 2; text-align: center; padding: 0 var(--margen); }
 .portada h1 { font-size: clamp(5rem, 19vw, 16rem); text-shadow: 0 0 40px rgba(200,20,28,.35); animation: tinta 2s ease both .3s; }
 .lema { font-family: var(--serif); font-style: italic; font-size: clamp(1.2rem, 2.4vw, 1.8rem); margin: 1rem 0 0; }
+.intro { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: #cfc6b8; margin: 1.4rem 0 0; }
 .desliza { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 2; font-size: .65rem; letter-spacing: .4em; text-transform: uppercase; padding: 1rem; }
 .desliza::after { content: ""; display: block; width: 1px; height: 46px; background: var(--sangre-viva); margin: .8rem auto 0; animation: gota 2.2s infinite; }
 
@@ -169,6 +170,7 @@ h1, h2, h3 { font-weight: 400; margin: 0; line-height: 1; }
 .boton:focus-visible, .menu a:focus-visible, .obra:focus-visible { outline: 2px solid var(--sangre-viva); outline-offset: 3px; }
 
 .pie { display: flex; justify-content: space-between; align-items: center; padding: 2rem var(--margen); border-top: 1px solid #241f1c; font-size: .72rem; letter-spacing: .2em; color: var(--gris); }
+.pie a { border-bottom: 1px solid currentColor; }
 .pie .fraktur { font-size: 1.4rem; letter-spacing: 0; color: var(--hueso); }
 
 /* Carrusel (publicaciones con varias fotos, como en Instagram) */

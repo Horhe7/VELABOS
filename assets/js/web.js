@@ -40,7 +40,8 @@
     const slides = fotos.map((src, i) => {
       const s = document.createElement("div");
       s.className = "carru-slide";
-      s.appendChild(media(src, op.titulo, { eager: op.eager && i === 0 }));
+      const alt = "velabos" + (op.titulo ? " · " + op.titulo : "") + (n > 1 ? " – foto " + (i + 1) + " de " + n : "");
+      s.appendChild(media(src, alt, { eager: op.eager && i === 0 }));
       pista.appendChild(s);
       return s;
     });
@@ -189,7 +190,7 @@
   }
   $("lema").textContent = M.lema;
   $("anio").textContent = new Date().getFullYear();
-  M.portada.forEach((src) => $("portadaFotos").appendChild(media(src, "", { eager: true })));
+  M.portada.forEach((src) => $("portadaFotos").appendChild(media(src, "Look de velabos", { eager: true })));
 
   // Visor a pantalla completa: fotos con carrusel, vídeos en grande
   const visor = $("visor"), cont = $("visorContenido");
@@ -337,7 +338,7 @@
   calle.forEach((src, i) => {
     const fig = document.createElement("figure");
     fig.style.setProperty("--i", i);
-    fig.appendChild(media(src, D.street.titulo));
+    fig.appendChild(media(src, "velabos · Street portrait – foto " + (i + 1)));
     fig.onclick = () => abrir(calle, i, D.street.titulo);
     $("streetRejilla").appendChild(fig);
   });
