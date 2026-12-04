@@ -1,61 +1,47 @@
-(function () {
+{
   const D = window.VELABOS;
   const $ = (id) => document.getElementById(id);
-  const tonos = [
-    ["#cdbfae", "#9c8570"], ["#b9a693", "#6f5a48"], ["#d8cbbb", "#ae9883"],
-    ["#a99886", "#5d4c3f"], ["#c4b09a", "#8b6f57"], ["#ddd2c4", "#b4a28f"],
-  ];
-  let n = 0;
+  const esVideo = (s) => /\.(mp4|webm|mov)$/i.test(s || "");
 
   // Crea una imagen, un vídeo o un hueco de muestra
-  function media(src, etiqueta, opciones = {}) {
-    if (src && /\.(mp4|webm|mov)$/i.test(src)) {
+  function media(src, etiqueta, op = {}) {
+    if (esVideo(src)) {
       const v = document.createElement("video");
-      v.src = src; v.muted = true; v.loop = true; v.playsInline = true;
-      if (opciones.poster) v.poster = opciones.poster;
-      if (opciones.autoplay) v.autoplay = true;
+      v.src = src; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata";
+      if (op.poster) v.poster = op.poster;
+      if (op.autoplay) v.autoplay = true;
       return v;
     }
     if (src) {
       const img = document.createElement("img");
-      img.src = src; img.alt = etiqueta || ""; img.loading = opciones.eager ? "eager" : "lazy";
+      img.src = src; img.alt = etiqueta || ""; img.loading = op.eager ? "eager" : "lazy";
       return img;
     }
     const h = document.createElement("div");
-    const t = tonos[n++ % tonos.length];
     h.className = "hueco";
-    h.style.setProperty("--tono", t[0]);
-    h.style.setProperty("--tono2", t[1]);
     h.textContent = etiqueta || "";
     return h;
   }
 
-  const insta = "https://www.instagram.com/" + D.marca.instagram + "/";
+  function figura(clase, src, etiqueta) {
+    const f = document.createElement("figure");
+    f.className = clase;
+    f.appendChild(media(src, etiqueta));
+    return f;
+  }
+
+  const insta = (u) => "https://www.instagram.com/" + u + "/";
 
   // Marca y portada
-  document.title = D.marca.nombre + " · Moda de autor";
-  $("nombreMarca").textContent = D.marca.nombre;
-  $("pieMarca").textContent = D.marca.nombre;
-  $("lema").textContent = D.marca.lema;
-  $("instaHandle").textContent = "@" + D.marca.instagram;
+  const M = D.marca;
+  if (M.logo) {
+    const img = document.createElement("img");
+    img.src = M.logo; img.alt = "";
+    $("logo").prepend(img);
+  }
+  $("lema").textContent = M.lema;
   $("anio").textContent = new Date().getFullYear();
-  if (D.marca.logo) $("logo").innerHTML = '<img src="' + D.marca.logo + '" alt="' + D.marca.nombre + '">';
-  else $("logo").textContent = D.marca.nombre;
-  $("portadaMedia").appendChild(
-    media(D.marca.portadaVideo || D.marca.portadaImagen, D.marca.portadaVideo || D.marca.portadaImagen ? "" : " ", { autoplay: true, eager: true })
-  );
-  [$("enlaceInsta"), $("botonInsta")].forEach((a) => (a.href = insta));
-  $("enlaceInsta").textContent = "@" + D.marca.instagram + " →";
-  $("botonEmail").href = "mailto:" + D.marca.email;
-
-  // La marca
-  $("sobreTitulo").textContent = D.sobre.titulo;
-  D.sobre.texto.forEach((p) => {
-    const el = document.createElement("p");
-    el.textContent = p;
-    $("sobreTexto").appendChild(el);
-  });
-  $("sobreImagen").appendChild(media(D.sobre.imagen, "Foto de la diseñadora o del taller"));
+  M.portada.forEach((src) => $("portadaFotos").appendChild(media(src, "", { eager: true })));
 
   // Visor de fotos y vídeos
   let lista = [], pos = 0;
@@ -67,13 +53,11 @@
   function pintar() {
     const it = lista[pos], c = $("visorContenido");
     c.innerHTML = "";
-    c.className = "visor-contenido" + (it.vertical ? " vertical" : "");
     const m = media(it.src, it.pie, { poster: it.poster, autoplay: true });
-    if (m.tagName === "VIDEO") { m.controls = true; m.muted = false; }
+    if (m.tagName === "VIDEO") m.controls = true;
     c.appendChild(m);
     $("visorPie").textContent = it.pie || "";
-    const varias = lista.length > 1;
-    $("visorAnterior").style.display = $("visorSiguiente").style.display = varias ? "" : "none";
+    $("visorAnterior").style.display = $("visorSiguiente").style.display = lista.length > 1 ? "" : "none";
   }
   function cerrar() {
     $("visor").classList.remove("abierto");
@@ -92,105 +76,108 @@
     if (e.key === "ArrowRight") mover(1);
   });
 
-  // Diseños: pestañas por colección
-  function mostrarColeccion(i) {
-    const col = D.colecciones[i], cont = $("coleccion");
-    document.querySelectorAll(".pestana").forEach((b, j) => b.classList.toggle("activa", i === j));
-    cont.innerHTML =
-      '<div class="coleccion-info"><div><p class="temporada"></p><h3></h3></div><p class="desc"></p></div><div class="piezas"></div>';
-    cont.querySelector(".temporada").textContent = col.temporada;
-    cont.querySelector("h3").textContent = col.titulo;
-    cont.querySelector(".desc").textContent = col.descripcion;
-    const items = col.piezas.map((p) => ({ src: p.src, pie: col.titulo + " · " + p.nombre }));
-    col.piezas.forEach((p, k) => {
-      const f = document.createElement("figure");
-      f.className = "pieza revela visible";
-      f.style.margin = 0;
-      const marco = document.createElement("div");
-      marco.className = "marco";
-      marco.appendChild(media(p.src, p.nombre));
-      const cap = document.createElement("p");
-      cap.textContent = p.nombre;
-      f.append(marco, cap);
-      f.onclick = () => abrir(items, k);
-      cont.querySelector(".piezas").appendChild(f);
-    });
-  }
+  // Próxima colección
+  const P = D.proxima;
+  $("proximaEtiqueta").textContent = P.etiqueta;
+  $("proximaTitulo").textContent = P.titulo;
+  P.verso.forEach((linea, i) => {
+    if (i) $("proximaVerso").appendChild(document.createElement("br"));
+    $("proximaVerso").appendChild(document.createTextNode(linea));
+  });
+  P.imagenes.forEach((im, i) => {
+    const f = figura("revela", im.src, im.pie);
+    f.onclick = () => abrir(P.imagenes, i);
+    $("proximaFotos").appendChild(f);
+  });
+
+  // Archivo de colecciones
+  const obras = D.colecciones.map((c) => ({ src: c.src, pie: c.titulo }));
   D.colecciones.forEach((c, i) => {
-    const b = document.createElement("button");
-    b.className = "pestana";
-    b.textContent = c.titulo;
-    b.onclick = () => mostrarColeccion(i);
-    $("pestanas").appendChild(b);
-  });
-  if (D.colecciones.length) mostrarColeccion(0);
-
-  // Lookbook
-  const looks = D.modelos.map((m) => ({ src: m.src, pie: [m.modelo, m.pie].filter(Boolean).join(" · ") }));
-  D.modelos.forEach((m, i) => {
-    const f = document.createElement("figure");
-    f.className = "look revela " + (m.forma || "alta");
-    f.style.margin = 0;
-    f.appendChild(media(m.src, m.pie));
+    const f = figura("obra revela " + (c.forma || "cuadrada"), c.src, c.titulo);
+    f.tabIndex = 0;
     const cap = document.createElement("figcaption");
-    cap.innerHTML = "<strong></strong><span></span>";
-    cap.querySelector("strong").textContent = m.modelo;
-    cap.querySelector("span").textContent = m.pie;
+    const h = document.createElement("h3");
+    h.textContent = c.titulo;
+    cap.appendChild(h);
+    if (c.verso) {
+      const p = document.createElement("p");
+      p.textContent = c.verso;
+      cap.appendChild(p);
+    }
     f.appendChild(cap);
-    f.onclick = () => abrir(looks, i);
-    $("lookbook").appendChild(f);
+    f.onclick = () => abrir(obras, i);
+    f.onkeydown = (e) => { if (e.key === "Enter") abrir(obras, i); };
+    $("archivo").appendChild(f);
   });
 
-  // Vídeos
-  const vids = D.videos.map((v) => ({ src: v.src, poster: v.poster, pie: v.titulo, vertical: true }));
-  D.videos.forEach((v, i) => {
-    const el = document.createElement("div");
-    el.className = "video revela";
+  // Cita
+  $("citaTexto").textContent = D.cita.texto;
+  $("citaFondo").appendChild(media(D.cita.imagen, ""));
+
+  // Films
+  D.videos.forEach((v) => {
+    const el = document.createElement("article");
+    el.className = "film revela";
     const marco = document.createElement("div");
     marco.className = "marco";
     const m = media(v.src || v.poster, v.titulo, { poster: v.poster });
     marco.appendChild(m);
     marco.insertAdjacentHTML("beforeend", '<span class="play"></span>');
+    const h = document.createElement("h3");
+    h.textContent = v.titulo;
+    const p = document.createElement("p");
+    p.textContent = v.subtitulo;
+    el.append(marco, h, p);
     if (m.tagName === "VIDEO") {
-      el.addEventListener("mouseenter", () => m.play().catch(() => {}));
-      el.addEventListener("mouseleave", () => m.pause());
+      el.onclick = () => {
+        if (m.paused) { m.play().catch(() => {}); el.classList.add("sonando"); }
+        else { m.pause(); el.classList.remove("sonando"); }
+      };
     }
-    const cap = document.createElement("p");
-    cap.textContent = v.titulo;
-    el.append(marco, cap);
-    el.onclick = () => (v.enlace && !v.src ? window.open(v.enlace, "_blank", "noopener") : abrir(vids, i));
-    $("carrusel").appendChild(el);
+    $("films-lista").appendChild(el);
   });
 
-  // Cuadrícula de Instagram
-  D.feed.forEach((p) => {
+  // Street portrait
+  $("streetTexto").textContent = D.street.texto;
+  const calle = D.street.fotos.map((f) => ({ src: f.src, pie: D.street.titulo }));
+  D.street.fotos.forEach((f, i) => {
+    const fig = figura("revela", f.src, D.street.titulo);
+    fig.onclick = () => abrir(calle, i);
+    $("streetFotos").appendChild(fig);
+  });
+
+  // Contacto
+  const enlaces = [
+    ["Instagram @" + M.instagram, insta(M.instagram), true],
+    ["Diseñadora @" + M.disenadora, M.disenadora && insta(M.disenadora)],
+    ["Portfolio", M.portfolio],
+    [M.email, M.email && "mailto:" + M.email],
+  ];
+  enlaces.forEach(([texto, url, lleno]) => {
+    if (!url) return;
     const a = document.createElement("a");
-    a.href = p.enlace || insta;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.appendChild(media(p.src, ""));
-    $("feed").appendChild(a);
+    a.className = "boton" + (lleno ? " lleno" : "");
+    a.href = url; a.textContent = texto;
+    if (url.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; }
+    $("contactoEnlaces").appendChild(a);
   });
 
   // Menú en móvil
   const boton = $("menuBoton"), menu = $("menu");
-  boton.onclick = () => {
-    const abierto = menu.classList.toggle("abierto");
-    boton.setAttribute("aria-expanded", abierto);
-  };
+  boton.onclick = () => boton.setAttribute("aria-expanded", menu.classList.toggle("abierto"));
   menu.querySelectorAll("a").forEach((a) =>
     a.addEventListener("click", () => { menu.classList.remove("abierto"); boton.setAttribute("aria-expanded", "false"); })
   );
 
   // Cabecera al hacer scroll
   const cab = $("cabecera");
-  const alScroll = () => cab.classList.toggle("compacta", window.scrollY > window.innerHeight * 0.8);
+  const alScroll = () => cab.classList.toggle("compacta", window.scrollY > 80);
   window.addEventListener("scroll", alScroll, { passive: true });
   alScroll();
 
   // Aparición suave al hacer scroll
-  const obs = new IntersectionObserver((entradas) => {
-    entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".revela").forEach((el) => obs.observe(el));
-})();
+  const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visible"); observador.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".revela").forEach((el) => observador.observe(el));
+}
