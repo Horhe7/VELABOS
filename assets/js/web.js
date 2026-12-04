@@ -162,7 +162,7 @@
       const cada = op.cada || 4500;
       setTimeout(() => {
         reloj = setInterval(() => {
-          if (!visible || encima || arrastrando || Date.now() < pausaHasta || document.hidden) return;
+          if (caja.parado || !visible || encima || arrastrando || Date.now() < pausaHasta || document.hidden) return;
           ir(actual >= n - vista ? 0 : actual + 1, true, actual >= n - vista ? 1400 : 1100);
         }, cada);
       }, (op.retraso || 0));
@@ -205,12 +205,16 @@
     mostrar();
     requestAnimationFrame(() => { visorCarru.ir(i, false); visorCarru.focus(); });
   }
+  const videosFilm = () => document.querySelectorAll(".film video");
   function abrirVideo(v) {
     visorCarru = null;
+    videosFilm().forEach((x) => x.pause());
     cont.innerHTML = "";
     cont.className = "visor-contenido video";
     const m = media(v.src, v.titulo, { poster: v.poster, autoplay: true });
     m.controls = true;
+    m.loop = false;
+    m.currentTime = 0; // en grande, siempre desde el principio
     cont.appendChild(m);
     $("visorPie").textContent = v.titulo;
     mostrar();
@@ -226,6 +230,10 @@
     visor.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
     cont.innerHTML = "";
+    videosFilm().forEach((x) => {
+      const r = x.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) x.play().catch(() => {});
+    });
   }
   $("visorCerrar").onclick = cerrar;
   visor.addEventListener("click", (e) => { if (e.target === visor || e.target === cont) cerrar(); });
@@ -298,9 +306,12 @@
     p.textContent = v.subtitulo;
     el.append(marco, h, p);
     if (m.tagName === "VIDEO") {
-      // Vista previa en silencio al pasar el ratón
-      el.addEventListener("mouseenter", () => m.play().catch(() => {}));
-      el.addEventListener("mouseleave", () => m.pause());
+      // Se reproduce solo (en silencio y en bucle) mientras está a la vista
+      m.autoplay = true;
+      new IntersectionObserver((es) => {
+        if (es[0].isIntersecting && !visor.classList.contains("abierto")) m.play().catch(() => {});
+        else m.pause();
+      }, { threshold: 0.3 }).observe(m);
       el.onclick = () => { m.pause(); abrirVideo(v); };
       el.onkeydown = (e) => { if (e.key === "Enter") { m.pause(); abrirVideo(v); } };
     }
@@ -316,6 +327,7 @@
     $("streetFotos").innerHTML = "";
     carruCalle = carrusel(calle, { ...auto(), vista: vistaCalle(), titulo: D.street.titulo, alAbrir: (i) => abrir(calle, i, D.street.titulo) });
     carruCalle.dataset.vista = vistaCalle();
+    carruCalle.parado = $("streetTodas").classList.contains("abierta");
     $("streetFotos").appendChild(carruCalle);
   }
   pintarCalle();
@@ -340,6 +352,7 @@
   textoBoton(false);
   sBoton.onclick = () => {
     const abierta = sTodas.classList.toggle("abierta");
+    carruCalle.parado = abierta; // con todas las fotos abiertas, el carrusel de arriba se queda quieto
     sBoton.setAttribute("aria-expanded", abierta);
     textoBoton(abierta);
     if (abierta) setTimeout(() => sTodas.scrollIntoView({ behavior: "smooth", block: "start" }), 250);

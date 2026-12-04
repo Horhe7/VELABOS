@@ -122,7 +122,9 @@ h1, h2, h3 { font-weight: 400; margin: 0; line-height: 1; }
 .film .marco { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--negro-2); }
 .film .marco > video, .film .marco > img { transition: transform 1s cubic-bezier(.2,.7,.2,1); }
 .film:hover .marco > video, .film:hover .marco > img { transform: scale(1.03); }
-.film .play { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; transition: opacity .4s; }
+.film .play { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; transition: opacity .4s; opacity: 0; background: rgba(10,9,8,.25); }
+.film:hover .play, .film:focus-visible .play { opacity: 1; }
+@media (hover: none) { .film .play { opacity: .8; background: none; } }
 .film .play::before { content: ""; width: 72px; height: 72px; border: 1px solid var(--hueso); border-radius: 50%; background: rgba(142,11,18,.35); transition: transform .3s, background .3s; }
 .film .play::after { content: ""; position: absolute; border-left: 16px solid var(--hueso); border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 5px; }
 .film:hover .play::before { transform: scale(1.1); background: var(--sangre); }
