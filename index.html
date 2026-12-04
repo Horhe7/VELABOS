@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VELABOS · Moda de autor</title>
+  <meta name="description" content="VELABOS: diseños, modelos y vídeos de moda de autor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+<body>
+  <header class="cabecera" id="cabecera">
+    <a href="#inicio" class="logo" id="logo">VELABOS</a>
+    <button class="menu-boton" id="menuBoton" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+    <nav class="menu" id="menu">
+      <a href="#marca">La marca</a>
+      <a href="#disenos">Diseños</a>
+      <a href="#modelos">Modelos</a>
+      <a href="#videos">Vídeos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="portada" id="inicio">
+      <div class="portada-media" id="portadaMedia"></div>
+      <div class="portada-texto">
+        <p class="antetitulo" id="instaHandle">@velabos_</p>
+        <h1 id="nombreMarca">VELABOS</h1>
+        <p class="lema" id="lema"></p>
+        <a href="#disenos" class="boton">Ver colecciones</a>
+      </div>
+      <span class="desliza">Desliza</span>
+    </section>
+
+    <section class="marca seccion" id="marca">
+      <div class="marca-imagen revela" id="sobreImagen"></div>
+      <div class="marca-texto revela">
+        <p class="numero">01</p>
+        <h2 id="sobreTitulo">La marca</h2>
+        <div id="sobreTexto"></div>
+      </div>
+    </section>
+
+    <section class="seccion" id="disenos">
+      <div class="seccion-cabecera revela">
+        <p class="numero">02</p>
+        <h2>Diseños</h2>
+      </div>
+      <div class="pestanas" id="pestanas" role="tablist"></div>
+      <div id="coleccion"></div>
+    </section>
+
+    <section class="seccion oscura" id="modelos">
+      <div class="seccion-cabecera revela">
+        <p class="numero">03</p>
+        <h2>Modelos <em>&amp; lookbook</em></h2>
+      </div>
+      <div class="lookbook" id="lookbook"></div>
+    </section>
+
+    <section class="seccion" id="videos">
+      <div class="seccion-cabecera revela">
+        <p class="numero">04</p>
+        <h2>Vídeos</h2>
+      </div>
+      <div class="carrusel" id="carrusel"></div>
+    </section>
+
+    <section class="seccion feed-seccion">
+      <div class="seccion-cabecera revela">
+        <p class="numero">05</p>
+        <h2>En Instagram</h2>
+        <a class="enlace-insta" id="enlaceInsta" target="_blank" rel="noopener">@velabos_ →</a>
+      </div>
+      <div class="feed" id="feed"></div>
+    </section>
+
+    <section class="contacto seccion" id="contacto">
+      <p class="numero">06</p>
+      <h2>Hablemos</h2>
+      <p>Encargos, colaboraciones, prensa o sesiones de fotos.</p>
+      <div class="contacto-botones">
+        <a class="boton" id="botonEmail">Escríbenos</a>
+        <a class="boton boton-linea" id="botonInsta" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span id="pieMarca">VELABOS</span>
+    <span>© <span id="anio"></span></span>
+  </footer>
+
+  <div class="visor" id="visor" aria-hidden="true">
+    <button class="visor-cerrar" id="visorCerrar" aria-label="Cerrar">×</button>
+    <button class="visor-flecha izq" id="visorAnterior" aria-label="Anterior">‹</button>
+    <div class="visor-contenido" id="visorContenido"></div>
+    <button class="visor-flecha der" id="visorSiguiente" aria-label="Siguiente">›</button>
+    <p class="visor-pie" id="visorPie"></p>
+  </div>
+
+  <script src="assets/js/contenido.js"></script>
+  <script src="assets/js/web.js"></script>
+</body>
+</html>
