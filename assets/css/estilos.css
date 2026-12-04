@@ -175,14 +175,15 @@ h1, h2, h3 { font-weight: 400; margin: 0; line-height: 1; }
 .carru-pista { display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; cursor: zoom-in; }
 .carru.varias .carru-pista { cursor: grab; }
 .carru-pista::-webkit-scrollbar { display: none; }
+.carru.animando .carru-pista { scroll-snap-type: none; scroll-behavior: auto; }
 .carru.arrastrando .carru-pista { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
 .carru-slide { flex: 0 0 calc(100% / var(--vista)); height: 100%; scroll-snap-align: start; overflow: hidden; }
-.carru-slide > * { transform: scale(1.08); opacity: .5; transition: transform .9s cubic-bezier(.2,.7,.2,1), opacity .7s, filter .6s; user-select: none; -webkit-user-drag: none; }
+.carru-slide > * { transform: scale(1.08); opacity: .5; transition: transform 1.4s cubic-bezier(.2,.7,.2,1), opacity 1s, filter .6s; user-select: none; -webkit-user-drag: none; }
 .carru-slide.activa > * { transform: none; opacity: 1; }
 .carru-flecha { position: absolute; top: 50%; z-index: 3; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; border: 0; background: rgba(236,229,216,.9); color: var(--negro); font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 4px; opacity: 0; transition: opacity .3s, transform .3s; }
 .carru-flecha.izq { left: .7rem; }
 .carru-flecha.der { right: .7rem; }
-.carru:hover .carru-flecha, .carru:focus-within .carru-flecha { opacity: 1; }
+.carru:hover .carru-flecha, .carru:has(:focus-visible) .carru-flecha, .carru:focus-visible .carru-flecha { opacity: 1; }
 .carru-flecha:hover { transform: scale(1.1); }
 .carru .carru-flecha.oculta { opacity: 0; pointer-events: none; }
 .carru-contador { position: absolute; top: .7rem; right: .7rem; z-index: 3; padding: .15rem .6rem; border-radius: 1rem; background: rgba(10,9,8,.65); color: var(--hueso); font-size: .72rem; letter-spacing: .05em; pointer-events: none; }
@@ -193,7 +194,6 @@ h1, h2, h3 { font-weight: 400; margin: 0; line-height: 1; }
 .visor .carru-flecha:hover { background: var(--sangre); }
 .visor .carru-puntos { bottom: -1.6rem; }
 .visor .carru-contador { display: none; }
-@media (hover: none) { .carru-flecha { opacity: 1; width: 34px; height: 34px; margin-top: -17px; font-size: 1.3rem; } }
 
 /* Huecos de muestra */
 .hueco { width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(160deg, #241e1c, #0e0c0b); color: #5e5650; font-family: var(--fraktur); font-size: 1.4rem; text-align: center; padding: 1rem; }

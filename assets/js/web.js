@@ -59,7 +59,7 @@
         puntos = fotos.map((_, i) => {
           const p = document.createElement("button");
           p.setAttribute("aria-label", "Foto " + (i + 1));
-          p.onclick = (e) => { e.stopPropagation(); ir(i); };
+          p.onclick = (e) => { e.stopPropagation(); tocado(); ir(i); };
           fila.appendChild(p);
           return p;
         });
@@ -70,14 +70,32 @@
     function boton(clase, texto, simbolo, fn) {
       const b = document.createElement("button");
       b.className = clase; b.setAttribute("aria-label", texto); b.textContent = simbolo;
-      b.onclick = (e) => { e.stopPropagation(); fn(); };
+      b.onclick = (e) => { e.stopPropagation(); tocado(); fn(); };
       return b;
     }
     const ancho = () => pista.clientWidth / vista;
-    function ir(i, suave = true) {
+    // Desplazamiento animado y lento (con suavizado), en lugar del salto del navegador
+    let anim = 0;
+    function ir(i, suave = true, duracion = 900) {
       i = Math.max(0, Math.min(n - vista, i));
       actual = i;
-      pista.scrollTo({ left: i * ancho(), behavior: suave ? "smooth" : "auto" });
+      cancelAnimationFrame(anim);
+      const destino = i * ancho();
+      if (!suave || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        caja.classList.remove("animando");
+        pista.scrollLeft = destino;
+        return;
+      }
+      const desde = pista.scrollLeft, t0 = performance.now();
+      caja.classList.add("animando");
+      const paso = (t) => {
+        const k = Math.min(1, (t - t0) / duracion);
+        const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        pista.scrollLeft = desde + (destino - desde) * e;
+        if (k < 1) anim = requestAnimationFrame(paso);
+        else caja.classList.remove("animando");
+      };
+      anim = requestAnimationFrame(paso);
     }
     function pintar() {
       const i = Math.round(pista.scrollLeft / Math.max(1, ancho()));
@@ -100,7 +118,8 @@
     let inicioX = 0, inicioScroll = 0, arrastrando = false, movido = false;
     pista.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "mouse" || n <= vista) return;
-      arrastrando = true; movido = false;
+      arrastrando = true; movido = false; tocado();
+      cancelAnimationFrame(anim); caja.classList.remove("animando");
       inicioX = e.clientX; inicioScroll = pista.scrollLeft;
       caja.classList.add("arrastrando");
     });
@@ -126,10 +145,28 @@
 
     caja.tabIndex = 0;
     caja.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") { e.preventDefault(); ir(actual - 1); }
-      if (e.key === "ArrowRight") { e.preventDefault(); ir(actual + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); tocado(); ir(actual - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); tocado(); ir(actual + 1); }
       if (e.key === "Enter" && op.alAbrir) op.alAbrir(actual);
     });
+
+    // Pase automático: una foto cada pocos segundos, despacio.
+    // Se para con el ratón encima, al tocarlo o si no está a la vista.
+    let encima = false, visible = false, pausaHasta = 0, reloj = 0;
+    function tocado() { pausaHasta = Date.now() + 8000; }
+    if (op.auto && n > vista) {
+      caja.addEventListener("mouseenter", () => (encima = true));
+      caja.addEventListener("mouseleave", () => (encima = false));
+      pista.addEventListener("touchstart", tocado, { passive: true });
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.4 }).observe(caja);
+      const cada = op.cada || 4500;
+      setTimeout(() => {
+        reloj = setInterval(() => {
+          if (!visible || encima || arrastrando || Date.now() < pausaHasta || document.hidden) return;
+          ir(actual >= n - vista ? 0 : actual + 1, true, actual >= n - vista ? 1400 : 1100);
+        }, cada);
+      }, (op.retraso || 0));
+    }
 
     caja.ir = ir;
     caja.mover = (d) => ir(actual + d);
@@ -137,6 +174,9 @@
     requestAnimationFrame(pintar);
     return caja;
   }
+
+  let escalon = 0;
+  const auto = () => ({ auto: true, retraso: (escalon++ % 4) * 1100 });
 
   const insta = (u) => "https://www.instagram.com/" + u + "/";
 
@@ -202,7 +242,7 @@
   const gotFotos = lista(P.fotos);
   const g1 = document.createElement("figure");
   g1.className = "post revela";
-  g1.appendChild(carrusel(gotFotos, { titulo: P.titulo, alAbrir: (i) => abrir(gotFotos, i, P.titulo) }));
+  g1.appendChild(carrusel(gotFotos, { ...auto(), titulo: P.titulo, alAbrir: (i) => abrir(gotFotos, i, P.titulo) }));
   $("proximaFotos").appendChild(g1);
   if (P.moodboard) {
     const g2 = document.createElement("figure");
@@ -216,7 +256,7 @@
     const fotos = lista(c.fotos || c.src);
     const f = document.createElement("figure");
     f.className = "obra revela " + (c.forma || "cuadrada");
-    f.appendChild(carrusel(fotos, { titulo: c.titulo, alAbrir: (i) => abrir(fotos, i, c.titulo) }));
+    f.appendChild(carrusel(fotos, { ...auto(), titulo: c.titulo, alAbrir: (i) => abrir(fotos, i, c.titulo) }));
     const cap = document.createElement("figcaption");
     const h = document.createElement("h3");
     h.textContent = c.titulo;
@@ -237,7 +277,7 @@
   if (citaFotos.length) {
     const fig = document.createElement("figure");
     fig.className = "post cita-post revela";
-    fig.appendChild(carrusel(citaFotos, { titulo: "", alAbrir: (i) => abrir(citaFotos, i, "") }));
+    fig.appendChild(carrusel(citaFotos, { ...auto(), titulo: "", alAbrir: (i) => abrir(citaFotos, i, "") }));
     $("cita").appendChild(fig);
     $("cita").classList.add("con-post");
   }
@@ -274,7 +314,7 @@
   let carruCalle;
   function pintarCalle() {
     $("streetFotos").innerHTML = "";
-    carruCalle = carrusel(calle, { vista: vistaCalle(), titulo: D.street.titulo, alAbrir: (i) => abrir(calle, i, D.street.titulo) });
+    carruCalle = carrusel(calle, { ...auto(), vista: vistaCalle(), titulo: D.street.titulo, alAbrir: (i) => abrir(calle, i, D.street.titulo) });
     carruCalle.dataset.vista = vistaCalle();
     $("streetFotos").appendChild(carruCalle);
   }
